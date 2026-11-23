@@ -57,33 +57,37 @@ Console.WriteLine(Losses.CalcularLoss(capas, inputs, new Vector(0, 0, 0, 0)));
 ///
 var gradientes = Losses.CalcularGradientesPesos(capas, inputs, new Vector(0, 0, 0, 0));
 
-for(int count = 0; count < capas.Count; count++ )
-{
-    Console.WriteLine($"Datos de la capa : {count + 1}");
+//for(int count = 0; count < capas.Count; count++ )
+//{
+//    Console.WriteLine($"Datos de la capa : {count + 1}");
 
-    Console.WriteLine("--Matriz de gradients--");
+//    Console.WriteLine("--Matriz de gradients--");
 
-    int filas = gradientes[count].M.GetLength(0);
-    int columnas = gradientes[count].M.GetLength(1);
+//    int filas = gradientes[count].M.GetLength(0);
+//    int columnas = gradientes[count].M.GetLength(1);
 
-    //ahora muestro los gradientes de cada neurona de la capa
-    for(int i = 0; i < filas; i++)
-    {
-        Console.WriteLine($"Peso de neurona {i + 1}");
-        for(int j = 0; j <columnas;j++)
-        {
+//    //ahora muestro los gradientes de cada neurona de la capa
+//    for(int i = 0; i < filas; i++)
+//    {
+//        Console.WriteLine($"Peso de neurona {i + 1}");
+//        for(int j = 0; j <columnas;j++)
+//        {
 
-            Console.WriteLine($"Columna{j} {gradientes[count].M[i, j]} ");
-        }
-        Console.WriteLine();
-    }
+//            Console.WriteLine($"Columna{j} {gradientes[count].M[i, j]} ");
+//        }
+//        Console.WriteLine();
+//    }
 
     
-}
+//}
 
 
 //practica 3  llevo 7 horas aquiii
 Console.WriteLine("Loss antes de hacer el decenso gradiente: " + Losses.CalcularLoss(capas,inputs, new Vector(0, 0, 0, 0)));
+
+var (gp, gs) = Losses.BackPropagation(capas, inputs, new Vector(0, 0, 0, 0));
+for (int c = 0; c < capas.Count; c++)
+    Console.WriteLine($"Capa {c + 1}: backprop {gp[c].M[0, 0]}  vs  numérico {gradientes[c].M[0, 0]}");
 
 Losses.ActualizarPesos(capas, gradientes, 0.1);
 

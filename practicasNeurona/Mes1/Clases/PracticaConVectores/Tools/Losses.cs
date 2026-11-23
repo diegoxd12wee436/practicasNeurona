@@ -37,6 +37,8 @@ namespace practicasNeurona.Mes1.Clases.PracticaConVectores.Tools
 
             double[] delta = new double[cantidadNeuronas];
 
+            //cLACULO DEL DELTA DE LA CAPA SALIDA
+
             for (int i = 0; i < cantidadNeuronas; i++)
             {
                 double salidaPeso = salidaFinal.numerosVector[i];
@@ -44,19 +46,57 @@ namespace practicasNeurona.Mes1.Clases.PracticaConVectores.Tools
                 double diff = salidaPeso - objetivo.numerosVector[i];
 
                 delta[i] = 2 * diff / cantidadNeuronas * Activaciones.Derivada(salidaPeso);
+
+
             }
 
-            foreach(var d in delta)
+
+
+            //AHORA EL CALCULO DE LAS DEMAS CAPAS sus gradientes
+            for(int nCapa = numeroCapas- 1; nCapa >=0;nCapa-- )
             {
-                Console.WriteLine(d);
+                double[,] W = capas[nCapa].Pesos.M;
+                Vector entradaCapa = SalidasCapas[nCapa];
+                int rows = W.GetLength(0); //filas de la matriz de pesos sus neuronas
+                int columns = W.GetLength(1); //columnas osea sus pesos
+
+                
+
+                double[,] gw = new double[rows, columns];
+
+                //gradients de pesos
+                for(int i =0;i<rows;i++)
+                {
+                    for (int j = 0; j < columns; j++)
+                    {
+                        gw[i, j] = delta[i] * entradaCapa.numerosVector[j];
+                       
+                    }
+
+                }
+                Gpesos.Insert(0, new Matriz(gw));
+
+                Gsesgos.Insert(0, new Vector((double[])delta.Clone()));
+
+                //solo como seguridad si hay ptra capa atras avanza si no no xd
+                if(nCapa > 0 )
+                {
+                    double[] nuevodelta = new double[columns];
+
+                    for(int j = 0; j < columns; j++)
+                    {
+                        double sum = 0;
+                        for(int i = 0; i <rows;i++)
+                        {
+                            sum += W[i, j] * delta[i];  
+                        }
+
+                        nuevodelta[j] = sum * Activaciones.Derivada(entradaCapa.numerosVector[j]);
+                    }
+                    delta = nuevodelta;
+                }
             }
-
-
-            
-
-
-            
-           
+   
 
             return (Gpesos,Gsesgos);
         }
