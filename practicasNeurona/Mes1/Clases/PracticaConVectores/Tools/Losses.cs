@@ -227,6 +227,29 @@ namespace practicasNeurona.Mes1.Clases.PracticaConVectores.Tools
             }
         }
 
+        //actualizar sesgos
+        public static void ActualizarSesgos(List<Capa> capas, List<Vector> gradientes, double LearningRate)
+        {
+            if(capas.Count != gradientes.Count)
+            {
+                throw new ArgumentException("Las capas no coinciden con el numero de gradientes o capas que tuvo la anterios propagacion");
+            }
+
+            int vueltas = 0;
+            //recorrer las capas y actualizar los sesgos de cada neurona con su respectivo gradiente
+
+            foreach (var capa in capas)
+            {          
+                //recorre cada neurona de la capa y ponerle el nuevo sesgo 
+                for(int i = 0; i < capa.Sesgo.numerosVector.Length; i++)
+                {
+                    capa.Sesgo.numerosVector[i] -= gradientes[vueltas].numerosVector[i] * LearningRate;
+                }
+                vueltas += 1;
+            }
+            
+        }
+
 
 
     }
