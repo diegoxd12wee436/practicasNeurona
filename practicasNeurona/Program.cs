@@ -13,8 +13,8 @@ List<Vector> objetivos = new List<Vector>() { new Vector(0), new Vector(1), new 
 var inputs = new Vector(0, 0);
 Console.WriteLine("Inputs cantidad: " + inputs.numerosVector.Length);
 
-Matriz NeuronasCapa1 = Matriz.CrearMatriz(4, 2);
-Vector SesgosCapa1 = Vector.CrearSesgos(4);
+Matriz NeuronasCapa1 = Matriz.CrearMatriz(2, 2);
+Vector SesgosCapa1 = Vector.CrearSesgos(2);
 
 Capa capa1 = new Capa(NeuronasCapa1, SesgosCapa1);
 
@@ -23,7 +23,7 @@ Vector SalidaCapa1 = capa1.CapaOutput(inputs);
 Console.WriteLine("Salida Capa 1: " + SalidaCapa1);
 
 //capa 2
-Matriz NeuronasCapa2 = Matriz.CrearMatriz(3, 4);
+Matriz NeuronasCapa2 = Matriz.CrearMatriz(3, 2);
 Vector SesgosCapa2 = Vector.CrearSesgos(3);
 
 Capa capa2 = new Capa(NeuronasCapa2, SesgosCapa2);
