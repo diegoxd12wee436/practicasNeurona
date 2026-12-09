@@ -3,53 +3,98 @@ using System.Collections.Generic;
 using System.Runtime.Intrinsics;
 using practicasNeurona.Mes1.Clases.PracticaConVectores;
 using practicasNeurona.Mes1.Clases.PracticaConVectores.Tools;
+using practicasNeurona.MNIST.Data;
+using practicasNeurona.MNIST.Process;
+
+
+
+//Red neuronal Construida
+var NeuronasCapa1 = Matriz.CrearMatriz(128, 784);
+var sesgosCapa1 = Vector.CrearSesgos(128);
+var capa1 = new Capa(NeuronasCapa1, sesgosCapa1);
+
+
+var NeuronasCapa2 = Matriz.CrearMatriz(64, 128);
+var sesgosCapa2 = Vector.CrearSesgos(64);
+var capa2 = new Capa(NeuronasCapa2, sesgosCapa2);
+
+
+
+var NeuronasCapa3 = Matriz.CrearMatriz(10, 64);
+var sesgosCapa3 = Vector.CrearSesgos(10);
+var capaSalida = new Capa(NeuronasCapa3, sesgosCapa3);
+
+//capas
+var capas = new List<Capa>()
+{
+    capa1,
+    capa2,
+    capaSalida
+};
+//Train 
+double LearningRate = 0.01;
 
 
 
 
-List<Vector> entradas = new List<Vector>() { new Vector(0, 0), new Vector(0, 1), new Vector(1, 0), new Vector(1, 1) };
-List<Vector> objetivos = new List<Vector>() { new Vector(0), new Vector(1), new Vector(1), new Vector(0) };
-
-var inputs = new Vector(0, 0);
-Console.WriteLine("Inputs cantidad: " + inputs.numerosVector.Length);
-
-Matriz NeuronasCapa1 = Matriz.CrearMatriz(2, 2);
-Vector SesgosCapa1 = Vector.CrearSesgos(2);
-
-Capa capa1 = new Capa(NeuronasCapa1, SesgosCapa1);
-
-Vector SalidaCapa1 = capa1.CapaOutput(inputs);
-
-Console.WriteLine("Salida Capa 1: " + SalidaCapa1);
-
-//capa 2
-Matriz NeuronasCapa2 = Matriz.CrearMatriz(3, 2);
-Vector SesgosCapa2 = Vector.CrearSesgos(3);
-
-Capa capa2 = new Capa(NeuronasCapa2, SesgosCapa2);
-
-Vector SalidaCapa2 = capa2.CapaOutput(SalidaCapa1);
 
 
-Console.WriteLine("Salida Capa 2: " + SalidaCapa2);
+
+//ahora le MNIST
+//PRUEBA 1
+const string IMAGES_FILE_TRAIN = "C:\\Users\\pirat\\source\\repos\\practicasNeurona\\practicasNeurona\\MNIST\\Data\\train-images-idx3-ubyte.gz";
+const string IMAGE_FILE_LABELS = "C:\\Users\\pirat\\source\\repos\\practicasNeurona\\practicasNeurona\\MNIST\\Data\\train-labels-idx1-ubyte.gz";
+
+Console.WriteLine("Prueba 1 MNIST");
+
+var testMnist = new MnistLoader();
+
+var datos = testMnist.LoadMnistData(IMAGES_FILE_TRAIN, IMAGE_FILE_LABELS);
+
+Console.WriteLine(datos.Count);
+
+//primer paso normalizar los labels y pixels
+//despue slo convierto en llop para reocrre todas las imagenes
+
+List<Vector> inputs = new List<Vector>();
+List<Vector> objetivos = new List<Vector>();
+
+for (int c = 0; c < datos.Count; c++)
+{
+    MnistImage image = datos[c];
+
+    double[] objetivo = new double[10];
+    objetivo[image.Label] = 1.0;
+
+    double[] pixeles = new double[image.Pixels.Length];
+
+    for (int i = 0; i < pixeles.Length; i++)
+    {
+        pixeles[i] = image.Pixels[i] / 255.0;
+    }
+    //convierto el arrar a vector para que lo lea bien y tambien el numero que trai el label para que se lea
+    Vector vectorPixeles = new Vector(pixeles);
+    Vector vectorObjetivo = new Vector(objetivo);
 
 
-//capa Salida Final
-Matriz NeuronasCapa3 = Matriz.CrearMatriz(1, 3);
-Vector SesgosCapa3 = Vector.CrearSesgos(1);
-
-Capa capa3 = new Capa(NeuronasCapa3, SesgosCapa3);
-
-Vector SalidaFinal = capa3.CapaOutput(SalidaCapa2);
+    //los guardo en la lista
+    inputs.Add(vectorPixeles);
+    objetivos.Add(vectorObjetivo);
+}
 
 
-Console.WriteLine("Salida Capa 3 final : " + SalidaFinal);
+//verificar si aprendio
+int indice = 0;
 
-var capas = new List<Capa> { capa1, capa2, capa3 };
-Console.WriteLine(Losses.CalcularLoss(capas, inputs, new Vector(0)));
+Console.WriteLine("Resultado antes de entrenas :" +Losses.ForwardPropagation(capas, inputs[indice]));
+Console.WriteLine("Resusltado Loss antes de entrenar : " + Losses.CalcularLoss(capas, inputs[indice], objetivos[indice]));
 
-//practica 3  llevo 7 horas aquiii
-//actualizacion 2 dia 
-Entrenar.EntrenarRed(capas, entradas, objetivos, 10000, 0.1);
+Entrenar.EntrenarRed(capas, inputs, objetivos, 5, LearningRate);
+
+
+Console.WriteLine("Resultado despues de entrenas :" + Losses.ForwardPropagation(capas, inputs[indice]));
+Console.WriteLine("Resusltado Loss despues de entrenar : " + Losses.CalcularLoss(capas, inputs[indice], objetivos[indice]));
+
+
 
 

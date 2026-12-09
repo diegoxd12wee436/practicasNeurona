@@ -18,15 +18,11 @@ namespace practicasNeurona.Mes1.Clases.PracticaConVectores.Tools
                     Losses.ActualizarPesos(capas, gp, LearningRate);
                     Losses.ActualizarSesgos(capas, gs, LearningRate);
 
-                    if(count == 0 || count == Iteraciones -1 )
-                    {
-                        Console.WriteLine($"Iteración: {count} \n" +
-                            $"Forward Propagation resultado : {Losses.ForwardPropagation(capas, entradas[i])} \n" +
-                            $"BackPropagation resultado el loss  : {Losses.CalcularLoss(capas, entradas[i], Objetivos[i])}");
-                    }
+                    
 
 
                 }
+                Console.WriteLine($"Iteracion {count} iteracion : {Iteraciones}");
             }
         }
     }

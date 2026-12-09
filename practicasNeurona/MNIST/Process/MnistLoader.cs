@@ -7,13 +7,14 @@ using System.Net;
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 using practicasNeurona.MNIST.Data;
+using System.Data;
 
 namespace practicasNeurona.MNIST.Process
 {
     public class MnistLoader
     {
 
-        public string IMAGES_FILE_TRAIN = "train-images-idx3-ubyte.gz";
+        
 
 
         public MnistLoader()
@@ -21,9 +22,11 @@ namespace practicasNeurona.MNIST.Process
           
         }
 
-        public void LoadMnistData(string path)
+        public List<MnistImage> LoadMnistData(string pathTrain,string pathLabel)
         {
-            using (var openFile = File.OpenRead(path))
+            //lista de imagenes 
+            List<MnistImage> Images = new List<MnistImage>();
+            using (var openFile = File.OpenRead(pathTrain))
             {
                 using (var DescompressData = new GZipStream(openFile, CompressionMode.Decompress))
                 {
@@ -34,7 +37,14 @@ namespace practicasNeurona.MNIST.Process
                         //el encabezado 
                         byte[] magicNumber = DataRead.ReadBytes(4);
 
+                        
+
                         int numeroMagicoEncabezado = BinaryPrimitives.ReadInt32BigEndian(magicNumber);
+                        //Comporbar que sea el archivo correcto
+                        if (numeroMagicoEncabezado != 2051)
+                        {
+                            throw new ArgumentException("La ruta de imagenes a leer no es la correcta");
+                        }
 
                         //numero de imagenes
                         byte[] numberImages = DataRead.ReadBytes(4);
@@ -49,15 +59,46 @@ namespace practicasNeurona.MNIST.Process
                         int numberColumns = BinaryPrimitives.ReadInt32BigEndian(numberBytesColumns);
 
                         //ahora leer las imagenss
-
-                        //lista de imagenes 
-                        List<MnistImage> Images = new List<MnistImage>();
-
-                        for(int i = 0; i <numberOfImages; i++)
+                        //leo los datos de label
+                        using (var openfile = File.OpenRead(pathLabel))
                         {
-                            byte[] pixelsImage = DataRead.ReadBytes(NumberRows *  numberColumns);
+                            using (var decompress = new GZipStream(openfile, CompressionMode.Decompress))
+                            {
+                                using (var labelsRead = new BinaryReader(decompress))
+                                {
+                                    byte[] magicsNumber = labelsRead.ReadBytes(4);
+                                    int numeroMagico = BinaryPrimitives.ReadInt32BigEndian(magicsNumber);
+                                    if(numeroMagico != 2049)
+                                    {
+                                        throw new ArgumentException("La ruta del archivo de etiquetas no coicide ");
+                                    }
 
+
+                                    byte[] LabelNumber = labelsRead.ReadBytes(4);
+                                    int numeroLabels = BinaryPrimitives.ReadInt32BigEndian(LabelNumber);
+
+
+
+
+
+                                    
+
+                                    for (int i = 0; i < numberOfImages; i++)
+                                    {
+                                        byte[] pixelsImage = DataRead.ReadBytes(NumberRows * numberColumns);
+                                        byte label = labelsRead.ReadByte();
+
+                                        var imagen = new MnistImage(pixelsImage, label);
+                                        Images.Add(imagen);
+
+
+                                    }
+
+                                }
+                            }
                         }
+
+                      
 
 
 
@@ -70,6 +111,8 @@ namespace practicasNeurona.MNIST.Process
                 
 
             }
+
+            return Images;
         }
     }
 }
