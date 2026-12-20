@@ -10,7 +10,7 @@ namespace practicasNeurona.Mes1.Clases.PracticaConVectores.Tools
 
 
 
-        public static void GuardadModelo(List<Capa> capas)
+        public static void GuardadModelo(List<Capa> capas, string path)
         {
 
 
@@ -23,8 +23,10 @@ namespace practicasNeurona.Mes1.Clases.PracticaConVectores.Tools
                 if (c.Sesgo.numerosVector.Length != filas) throw new ArgumentException("La cantidad de neuronas no coincide con la cantidad de sesgos");
             }
 
-                //lo guarda en bin 
-                using (BinaryWriter writeData = new BinaryWriter(File.Create("modelo.dat")))
+
+
+            //lo guarda en bin 
+            using (BinaryWriter writeData = new BinaryWriter(File.Create(path)))
             {
 
                 int numcapas = capas.Count;
@@ -36,24 +38,24 @@ namespace practicasNeurona.Mes1.Clases.PracticaConVectores.Tools
                     //nota usare el numero de filas = neuronas en sesgos porque son equivalentes
                     int filas = c.Pesos.M.GetLength(0);
                     int columnas = c.Pesos.M.GetLength(1);
-                    
+
 
                     //guado las nueruona de esa capa junto a sus pesos
                     writeData.Write(filas); //neuronas por capa
                     writeData.Write(columnas); //cantidad de pesos por neurona
-                     
-                    for(int i =0;i <filas;i++)
+
+                    for (int i = 0; i < filas; i++)
                     {
-                        for(int j = 0; j < columnas; j++)
+                        for (int j = 0; j < columnas; j++)
                         {
                             writeData.Write(c.Pesos.M[i, j]); //guardo los pesos de cada neurona 
-                        }                        
+                        }
                     }
 
-                   
+
 
                     //guardo los sesgo de cada neurona 
-                    for(int i = 0; i <filas; i++)
+                    for (int i = 0; i < filas; i++)
                     {
                         double sesgo = c.Sesgo.numerosVector[i];
                         writeData.Write(sesgo);
@@ -63,11 +65,12 @@ namespace practicasNeurona.Mes1.Clases.PracticaConVectores.Tools
 
 
 
-                
-                
 
 
-            };
+
+
+            }
+            ;
 
         }
 

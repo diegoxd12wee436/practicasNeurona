@@ -1,10 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Runtime.Intrinsics;
-using practicasNeurona.Mes1.Clases.PracticaConVectores;
+﻿using practicasNeurona.Mes1.Clases.PracticaConVectores;
 using practicasNeurona.Mes1.Clases.PracticaConVectores.Tools;
 using practicasNeurona.MNIST.Data;
 using practicasNeurona.MNIST.Process;
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Runtime.Intrinsics;
 
 
 
@@ -89,7 +90,42 @@ int indice = 0;
 Console.WriteLine("Resultado antes de entrenas :" +Losses.ForwardPropagation(capas, inputs[indice]));
 Console.WriteLine("Resusltado Loss antes de entrenar : " + Losses.CalcularLoss(capas, inputs[indice], objetivos[indice]));
 
-Entrenar.EntrenarRed(capas, inputs, objetivos, 5, LearningRate);
+GuardarInfoModelo load = new GuardarInfoModelo();
+//lugar de la carpeta
+
+string localPath = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+
+string dirPath = Path.Combine(localPath, "practicasNeurona");
+
+Directory.CreateDirectory(dirPath);
+string modelPath = Path.Combine(dirPath, "modelo.dat");
+
+
+
+
+
+if (File.Exists("modelo.dat"))
+{    
+        List<Capa> capasLoaded = new List<Capa>();
+        capasLoaded =  load.CargarModelo(modelPath);
+
+    if (load.ArquitecturasCompatibles(capas, capasLoaded))
+    {
+        capas = capasLoaded;
+    }
+    else
+    {
+        throw new ArgumentException("LAS RED NEURONAL CARGADA ES INCOMPATIBLE CON LA ACTUAL ");
+    }
+}
+else
+{
+    Entrenar.EntrenarRed(capas, inputs, objetivos, 5, LearningRate);
+    GuardarInfoModelo.GuardadModelo(capas, modelPath);
+
+}
+
+
 
 
 Console.WriteLine("Resultado despues de entrenas :" + Losses.ForwardPropagation(capas, inputs[indice]));
