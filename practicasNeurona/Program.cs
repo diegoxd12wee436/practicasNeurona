@@ -104,7 +104,7 @@ string modelPath = Path.Combine(dirPath, "modelo.dat");
 
 
 
-if (File.Exists("modelo.dat"))
+if (File.Exists(modelPath))
 {    
         List<Capa> capasLoaded = new List<Capa>();
         capasLoaded =  load.CargarModelo(modelPath);
